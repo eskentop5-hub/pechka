@@ -1,0 +1,48 @@
+name: Сборка Печки и сайта
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Проверка и сборка Pechka.exe
+        working-directory: source
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go vet ./...
+          go test ./...
+          mkdir -p ../out/Pechka
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../out/Pechka/Pechka.exe .
+          cp README.txt ../out/Pechka/
+      - name: Архив и сайт
+        run: |
+          (cd out && zip -qr ../site/Pechka.zip Pechka)
+          cp -r source/web/fonts site/fonts
+          sed -i "s/@SHA@/$(sha256sum site/Pechka.zip | cut -d' ' -f1)/" site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
