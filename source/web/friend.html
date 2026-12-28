@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>{{.S.Name}}: как зайти</title>
+{{$b := .S.Token}}
+<style>
+@font-face{font-family:K;src:url(/{{$b}}/kelly-l.woff2);unicode-range:U+0-2FF,U+2000-206F}@font-face{font-family:K;src:url(/{{$b}}/kelly-c.woff2);unicode-range:U+400-45F}
+@font-face{font-family:G;src:url(/{{$b}}/golos-l.woff2);font-weight:400 900;unicode-range:U+0-2FF,U+2000-206F}@font-face{font-family:G;src:url(/{{$b}}/golos-c.woff2);font-weight:400 900;unicode-range:U+400-45F}
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#13264f;font:17px/1.55 G,system-ui,sans-serif;border-top:10px solid #1e3f8a}
+main{max-width:680px;margin:auto;padding:32px 20px 56px}h1,h2{font-family:K,Georgia,serif;font-weight:400;line-height:1.15}h1{font-size:38px;margin:0 0 4px;overflow-wrap:anywhere}h2{font-size:25px;margin:32px 0 8px}
+.d{color:#51628a}code{font:600 20px/1.4 Consolas,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+.a{padding:14px 16px;background:#fbfdfd;border:2px solid #c6d4dc;margin-bottom:-2px}.a:first-of-type{border-color:#1e3f8a;position:relative}.a small{display:block;color:#51628a}
+.b{display:inline-block;padding:11px 18px;border-radius:3px;background:#1e3f8a;color:#fff;font-weight:600;text-decoration:none;margin:4px 0}a{color:#1e3f8a}
+li{margin-bottom:10px}kbd{font:15px Consolas,Menlo,monospace;background:#fbfdfd;border:1px solid #c6d4dc;border-radius:3px;padding:1px 6px}
+.n{padding:10px 14px;background:#fff4e2;border:2px solid #e9b872;border-radius:3px}
+</style>
+<main>
+<h1>{{.S.Name}}</h1><p class="d">Minecraft {{.S.MC}}{{if ne .S.Loader "vanilla"}} · {{.Loader}} {{.S.LoaderVer}}{{end}}</p>
+<h2>Адрес</h2>
+{{range .Addrs}}<div class="a"><code>{{index . 1}}</code><small>{{index . 0}}</small></div>{{else}}<div class="a"><code>{{.Host}}</code></div>{{end}}
+<p class="d" style="margin-top:12px">Если первый адрес не пускает, пробуй следующий.</p>
+{{if and (ne .S.Loader "vanilla") .Mods}}
+<h2>Проще всего: Prism Launcher или Modrinth App</h2>
+<p>Скачай сборку и импортируй её в лаунчер. Загрузчик, моды и сервер в списке появятся сами.</p>
+<a class="b" href="/{{$b}}/pack.mrpack">Скачать сборку, {{.MB}} МБ</a>
+<h2>Обычный лаунчер</h2>
+<ol>
+<li>Один раз запусти Minecraft {{.S.MC}} и закрой.</li>
+<li>Поставь {{.Loader}}: {{if eq .S.Loader "fabric"}}<a href="https://fabricmc.net/use/installer/" rel="noreferrer">установщик Fabric</a>, в нём выбери Minecraft {{.S.MC}} и загрузчик {{.S.LoaderVer}}.{{else if eq .S.Loader "forge"}}<a href="{{.Forge}}" rel="noreferrer">установщик Forge {{.S.LoaderVer}}</a>.{{else}}<a href="{{.Neo}}" rel="noreferrer">установщик NeoForge {{.S.LoaderVer}}</a>.{{end}}</li>
+<li><a href="/{{$b}}/mods.zip">Скачай mods.zip</a>, {{.MB}} МБ.</li>
+<li>Нажми <kbd>Win+R</kbd>, вставь <kbd>%appdata%\.minecraft</kbd> и открой папку <kbd>mods</kbd>. Старые моды убери в другое место, а сюда распакуй файлы из архива.</li>
+<li>Запусти профиль {{.Loader}}, открой «Сетевая игра» и добавь адрес.</li>
+</ol>
+<p class="n">Браузер может назвать скачивание небезопасным, потому что файл идёт прямо с компьютера друга. Качай, только если ссылку дал он сам.</p>
+<h2>Какие тут моды</h2><p>{{range $i, $m := .Mods}}{{if $i}}, {{end}}{{$m.Name}}{{end}}</p>
+{{else}}<h2>Как зайти</h2><p>Запусти Minecraft {{.S.MC}}, открой «Сетевая игра» и добавь адрес.</p>{{end}}
+</main></html>
